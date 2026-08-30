@@ -22,6 +22,19 @@ export default function DisciplineDetail() {
   const [openTopics, setOpenTopics] = useState<string[]>([discipline.topics[0]?.id ?? ""]);
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
+  const [questionText, setQuestionText] = useState("");
+  const [questions, setQuestions] = useState<{ id: string; text: string; answered: boolean; date: string }[]>(() => {
+    try {
+      const raw = localStorage.getItem(`eduquest_questions_${discipline.id}`);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return [];
+  });
+
+  const persistQuestions = (next: typeof questions) => {
+    setQuestions(next);
+    try { localStorage.setItem(`eduquest_questions_${discipline.id}`, JSON.stringify(next)); } catch {}
+  };
 
   const toggleTopic = (id: string) => {
     setOpenTopics(prev => prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]);
@@ -141,18 +154,33 @@ export default function DisciplineDetail() {
                 />
               </div>
               <div className="space-y-3">
-                {["Como resolver equações de 2° grau?", "Qual a diferença entre união e interseção?", "Como fazer um diagrama de Venn?"].map((q, i) => (
-                  <div key={i} className="p-4 rounded-xl cursor-pointer hover:bg-white dark:bg-slate-900/5 transition-colors" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <p className="text-sm text-black dark:text-black dark:text-white">{q}</p>
-                    <p className="text-xs text-black dark:text-black dark:text-white mt-1">3 respostas · 2h atrás</p>
+                {questions.filter(q => q.text.toLowerCase().includes(search.toLowerCase())).map(q => (
+                  <div
+                    key={q.id}
+                    className={`p-4 rounded-xl cursor-pointer transition-colors ${q.answered ? "bg-green-50" : "hover:bg-white dark:bg-slate-900/5"}`}
+                    style={{ background: q.answered ? "rgba(0,200,83,0.06)" : "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}
+                    onClick={() => {
+                      persistQuestions(questions.map(x => x.id === q.id ? { ...x, answered: !x.answered } : x));
+                    }}
+                  >
+                    <p className="text-sm text-black dark:text-black dark:text-white">{q.text}</p>
+                    <p className="text-xs text-black dark:text-black dark:text-white mt-1">{q.answered ? 'Respondida' : 'Sem resposta'} · {q.date}</p>
                   </div>
                 ))}
-                <button
-                  className="w-full py-3 rounded-xl text-sm font-bold btn-gradient text-black dark:text-white"
-                  onClick={() => toast.info("Fazer uma pergunta - em breve!")}
-                >
-                  + Fazer uma Pergunta
-                </button>
+
+                <div className="mt-2 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                  <textarea value={questionText} onChange={e => setQuestionText(e.target.value)} placeholder="Faça uma pergunta para a turma ou professor..." className="w-full p-3 rounded" rows={3} />
+                  <div className="flex gap-2 mt-2">
+                    <button className="px-4 py-2 rounded-full btn-gradient text-black" onClick={() => {
+                      if (!questionText.trim()) { toast.error('Digite uma pergunta'); return; }
+                      const next = [{ id: String(Date.now()), text: questionText.trim(), answered: false, date: new Date().toLocaleString('pt-BR') }, ...questions];
+                      persistQuestions(next);
+                      setQuestionText("");
+                      toast.success('Pergunta enviada');
+                    }}>Enviar Pergunta</button>
+                    <button className="px-4 py-2 rounded-full" onClick={() => setQuestionText("")}>Cancelar</button>
+                  </div>
+                </div>
               </div>
             </div>
           )}

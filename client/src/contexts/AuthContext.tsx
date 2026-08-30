@@ -25,6 +25,7 @@ interface AuthContextType {
   loginAsAdmin: (email: string, password: string) => Promise<boolean>;
   register: (name: string, email: string, password: string) => Promise<boolean>;
   logout: () => void;
+  editProfile?: (updates: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -98,8 +99,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("eduquest_user");
   };
 
+  const editProfile = (updates: Partial<User>) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const next = { ...prev, ...updates };
+      try { localStorage.setItem("eduquest_user", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, loginAsAdmin, register, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, loginAsAdmin, register, logout, editProfile }}>
       {children}
     </AuthContext.Provider>
   );

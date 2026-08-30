@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pencil, Award, FileText, BarChart2, BookOpen } from "lucide-react";
 import StudentNavbar from "@/components/StudentNavbar";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePosts } from "@/contexts/PostsContext";
 import { ACHIEVEMENTS } from "@/lib/mockData";
 import { toast } from "sonner";
 
@@ -16,7 +17,12 @@ function ProgressBar({ value, max, color = "#00c853" }: { value: number; max: nu
 
 export default function Profile() {
   const { user } = useAuth();
+  const { posts } = usePosts();
   const [activeTab, setActiveTab] = useState("Conquistas");
+  const [editing, setEditing] = useState(false);
+  const { editProfile } = useAuth();
+  const [name, setName] = useState(user?.name ?? "");
+  const [bio, setBio] = useState(user?.bio ?? "");
   const tabs = ["Conquistas", "Certificados", "Relatorios", "Postagens"];
 
   return (
@@ -35,7 +41,7 @@ export default function Profile() {
             <button
               className="absolute bottom-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-black dark:text-white hover:scale-110 transition-transform"
               style={{ background: "#00c853" }}
-              onClick={() => toast.info("Editar perfil - em breve!")}
+              onClick={() => setEditing(!editing)}
             >
               <Pencil size={16} />
             </button>
@@ -49,7 +55,15 @@ export default function Profile() {
               </div>
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-4 mb-1">
-                  <h2 className="text-xl font-black text-black dark:text-white">{user?.name ?? "Aluno"}</h2>
+                  {editing ? (
+                    <div className="flex items-center gap-2">
+                      <input value={name} onChange={e => setName(e.target.value)} className="px-3 py-1 rounded" />
+                      <button onClick={() => { editProfile && editProfile({ name, bio }); setEditing(false); toast.success("Perfil atualizado"); }} className="px-3 py-1 rounded bg-green-500 text-black">Salvar</button>
+                      <button onClick={() => { setName(user?.name ?? ""); setBio(user?.bio ?? ""); setEditing(false); }} className="px-3 py-1 rounded bg-gray-400">Cancelar</button>
+                    </div>
+                  ) : (
+                    <h2 className="text-xl font-black text-black dark:text-white">{user?.name ?? "Aluno"}</h2>
+                  )}
                   <span className="text-sm font-bold" style={{ color: "var(--eq-gold)" }}>CEF {user?.cef ?? 450}</span>
                   <span className="text-sm text-black dark:text-black dark:text-white">Segue <strong className="text-black dark:text-black dark:text-white dark:text-black dark:text-white">{user?.following ?? 10}</strong></span>
                   <span className="text-sm text-black dark:text-black dark:text-white">Seguidores <strong className="text-black dark:text-black dark:text-white dark:text-black dark:text-white">{user?.followers ?? 15}</strong></span>
@@ -60,7 +74,7 @@ export default function Profile() {
                   </div>
                   <ProgressBar value={user?.xp ?? 1000} max={user?.maxXp ?? 1000} />
                 </div>
-                <p className="text-sm text-black dark:text-black dark:text-white">{user?.bio ?? "Sou uma pessoa que gosta de tudo e mais um pouco, mas meus favoritos são jogos, series e pizza."}</p>
+                <p className="text-sm text-black dark:text-black dark:text-white">{editing ? (<textarea value={bio} onChange={e=>setBio(e.target.value)} className="w-full p-2 rounded"/>) : (user?.bio ?? "Sou uma pessoa que gosta de tudo e mais um pouco, mas meus favoritos são jogos, series e pizza.")}</p>
               </div>
             </div>
 
@@ -139,7 +153,17 @@ export default function Profile() {
 
             {activeTab === "Postagens" && (
               <div className="space-y-3">
-                <p className="text-black dark:text-black dark:text-white text-sm">Nenhuma postagem ainda. <a href="/create-post" className="underline" style={{ color: "var(--eq-gold)" }}>Criar primeira postagem</a></p>
+                {posts.filter(p=>p.author===user?.name).length===0 ? (
+                  <p className="text-black dark:text-black dark:text-white text-sm">Nenhuma postagem ainda. <a href="/create-post" className="underline" style={{ color: "var(--eq-gold)" }}>Criar primeira postagem</a></p>
+                ) : (
+                  posts.filter(p=>p.author===user?.name).map(p=> (
+                    <div key={p.id} className="p-4 rounded-xl" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid var(--eq-border)" }}>
+                      <h3 className="font-bold">{p.title}</h3>
+                      <div className="text-sm" dangerouslySetInnerHTML={{__html:p.content}} />
+                      <p className="text-xs text-black dark:text-white mt-2">{p.date}</p>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>

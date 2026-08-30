@@ -5,6 +5,7 @@ import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { PostsProvider } from "./contexts/PostsContext";
 
 // Public pages
 import Landing from "./pages/Landing";
@@ -90,10 +91,12 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark" switchable>
         <AuthProvider>
+          <PostsProvider>
           <TooltipProvider>
             <Toaster />
             <Router />
           </TooltipProvider>
+          </PostsProvider>
         </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>

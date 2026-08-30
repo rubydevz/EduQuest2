@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Image, Pencil, Bookmark, Bold, Italic, Underline, List, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Code, Eye } from "lucide-react";
 import StudentNavbar from "@/components/StudentNavbar";
 import { toast } from "sonner";
+import { usePosts } from "@/contexts/PostsContext";
 
 export default function CreatePost() {
   const [, navigate] = useLocation();
@@ -11,12 +12,16 @@ export default function CreatePost() {
   const [content, setContent] = useState("");
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
+  const editorRef = useRef<HTMLDivElement | null>(null);
+  const { createPost } = usePosts();
 
   const handlePublish = () => {
-    if (!title || !content) {
+    const html = editorRef.current?.innerHTML || content;
+    if (!title || !html) {
       toast.error("Preencha o título e o conteúdo");
       return;
     }
+    createPost({ title, content: html, discipline: subject, excerpt: (html || "").slice(0, 200), image: coverImage });
     toast.success("Post publicado com sucesso! +50 XP 🎉");
     navigate("/home");
   };
@@ -26,10 +31,12 @@ export default function CreatePost() {
   };
 
   const handlePreview = () => {
-    if (!title || !content) {
+    const html = editorRef.current?.innerHTML || content;
+    if (!title || !html) {
       toast.error("Preencha o título e o conteúdo para visualizar");
       return;
     }
+    setContent(html);
     setPreview(true);
   };
 
@@ -55,7 +62,7 @@ export default function CreatePost() {
                 </div>
               </div>
               <h1 className="text-xl font-black text-black dark:text-white mb-3">{title}</h1>
-              <div className="text-black dark:text-black dark:text-white text-sm leading-relaxed whitespace-pre-wrap">{content}</div>
+              <div className="text-black dark:text-black dark:text-white text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: content }} />
             </div>
           </div>
 
@@ -122,40 +129,43 @@ export default function CreatePost() {
             </div>
 
             {/* Rich Text Toolbar */}
-            <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--eq-border)" }}>
+              <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--eq-border)" }}>
               <div className="flex items-center gap-1 p-2 flex-wrap" style={{ background: "rgba(255,255,255,0.05)", borderBottom: "1px solid var(--eq-border)" }}>
-                <select className="text-xs bg-transparent text-black dark:text-black dark:text-white outline-none mr-2">
+                <select
+                  onChange={e => {
+                    const v = e.target.value;
+                    document.execCommand("formatBlock", false, v === "normal" ? "div" : v);
+                  }}
+                  className="text-xs bg-transparent text-black dark:text-black dark:text-white outline-none mr-2"
+                >
                   <option value="normal">Normal</option>
                   <option value="h1">H1</option>
                   <option value="h2">H2</option>
                   <option value="h3">H3</option>
                 </select>
                 <span className="w-px h-4 bg-white dark:bg-slate-900/20 mx-1" />
-                {[Bold, Italic, Underline].map((Icon, i) => (
-                  <button key={i} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors">
-                    <Icon size={14} className="text-black dark:text-black dark:text-white" />
-                  </button>
-                ))}
+                <button title="Negrito" onClick={() => document.execCommand("bold")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><Bold size={14} /></button>
+                <button title="Itálico" onClick={() => document.execCommand("italic")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><Italic size={14} /></button>
+                <button title="Sublinhado" onClick={() => document.execCommand("underline")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><Underline size={14} /></button>
                 <span className="w-px h-4 bg-white dark:bg-slate-900/20 mx-1" />
-                {[List, AlignLeft, AlignCenter, AlignRight].map((Icon, i) => (
-                  <button key={i} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors">
-                    <Icon size={14} className="text-black dark:text-black dark:text-white" />
-                  </button>
-                ))}
+                <button title="Lista" onClick={() => document.execCommand("insertUnorderedList")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><List size={14} /></button>
+                <button title="Alinhar à esquerda" onClick={() => document.execCommand("justifyLeft")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><AlignLeft size={14} /></button>
+                <button title="Centralizar" onClick={() => document.execCommand("justifyCenter")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><AlignCenter size={14} /></button>
+                <button title="Alinhar à direita" onClick={() => document.execCommand("justifyRight")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><AlignRight size={14} /></button>
                 <span className="w-px h-4 bg-white dark:bg-slate-900/20 mx-1" />
-                {[LinkIcon, Code].map((Icon, i) => (
-                  <button key={i} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors">
-                    <Icon size={14} className="text-black dark:text-black dark:text-white" />
-                  </button>
-                ))}
+                <button title="Inserir link" onClick={() => {
+                  const url = prompt("URL do link:"); if (url) document.execCommand("createLink", false, url);
+                }} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><LinkIcon size={14} /></button>
+                <button title="Código" onClick={() => document.execCommand("formatBlock", false, "pre")} className="p-1.5 rounded hover:bg-white dark:bg-slate-900/10 transition-colors"><Code size={14} /></button>
               </div>
 
-              <textarea
-                placeholder="Comece a digitar sua lição ou curiosidade...."
-                value={content}
-                onChange={e => setContent(e.target.value)}
-                className="w-full p-4 bg-transparent outline-none text-black dark:text-black dark:text-white placeholder-black dark:placeholder-white text-sm leading-relaxed resize-none"
-                rows={10}
+              <div
+                ref={editorRef}
+                contentEditable
+                suppressContentEditableWarning
+                onInput={() => setContent(editorRef.current?.innerHTML || "")}
+                className="w-full p-4 bg-transparent outline-none text-black dark:text-black dark:text-white placeholder-black dark:placeholder-white text-sm leading-relaxed min-h-[160px]"
+                data-placeholder="Comece a digitar sua lição ou curiosidade...."
               />
             </div>
           </div>

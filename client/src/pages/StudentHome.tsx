@@ -3,10 +3,10 @@ import { Link, useLocation } from "wouter";
 import { ThumbsUp, MessageCircle, Share2, Eye, PenSquare, Filter } from "lucide-react";
 import StudentNavbar from "@/components/StudentNavbar";
 import StudentSidebar from "@/components/StudentSidebar";
-import { POSTS } from "@/lib/mockData";
+import { usePosts } from "@/contexts/PostsContext";
 import { toast } from "sonner";
 
-function PostCard({ post, onOpen }: { post: typeof POSTS[0]; onOpen: (id: string) => void }) {
+function PostCard({ post, onOpen }: { post: any; onOpen: (id: string) => void }) {
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(post.likes);
 
@@ -73,6 +73,7 @@ export default function StudentHome() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState("FEED");
   const [, navigate] = useLocation();
+  const { posts } = usePosts();
 
   const tabs = ["FEED", "ATIVIDADES", "MISSÕES", "TODOS"];
 
@@ -105,7 +106,7 @@ export default function StudentHome() {
 
           {/* Posts */}
           <div className="space-y-4 max-w-2xl">
-            {POSTS.map(post => (
+            {posts.map(post => (
               <PostCard key={post.id} post={post} onOpen={(id) => navigate(`/post/${id}`)} />
             ))}
           </div>
