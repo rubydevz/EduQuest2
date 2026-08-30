@@ -40,9 +40,10 @@ export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boo
     <aside
       className="relative transition-all duration-300"
       style={{
-        width: collapsed ? "0" : "260px",
-        minWidth: collapsed ? "0" : "260px",
-        overflow: collapsed ? "hidden" : "visible",
+        // Keep a small visible sidebar when collapsed so the toggle remains clickable
+        width: collapsed ? "48px" : "260px",
+        minWidth: collapsed ? "48px" : "260px",
+        overflow: "hidden",
         background: "var(--eq-card)",
         borderRight: "1px solid rgba(255,255,255,0.08)",
         minHeight: "calc(100vh - 64px)",
