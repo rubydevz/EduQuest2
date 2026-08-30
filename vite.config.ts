@@ -11,6 +11,7 @@ const PROJECT_ROOT = path.dirname(fileURLToPath(import.meta.url));
 const plugins = [react(), tailwindcss(), jsxLocPlugin()];
 
 export default defineConfig({
+  base: "./",
   plugins,
   resolve: {
     alias: {
