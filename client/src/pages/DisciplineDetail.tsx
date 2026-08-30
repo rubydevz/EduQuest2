@@ -23,12 +23,18 @@ export default function DisciplineDetail() {
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
   const [questionText, setQuestionText] = useState("");
-  const [questions, setQuestions] = useState<{ id: string; text: string; answered: boolean; date: string }[]>(() => {
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
+  const [responseText, setResponseText] = useState("");
+  const [questions, setQuestions] = useState<{ id: string; text: string; answered: boolean; date: string; author?: string; response?: string }[]>(() => {
     try {
       const raw = localStorage.getItem(`eduquest_questions_${discipline.id}`);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return [];
+    return [
+      { id: "q-demo-1", text: "Como resolver esse exercício de funções do segundo grau sem se perder no cálculo?", answered: false, date: "Hoje, 09:15", author: "Você" },
+      { id: "q-demo-2", text: "Existe uma dica para memorizar as principais datas da Revolução Francesa?", answered: true, date: "Ontem, 18:20", author: "Ana", response: "Tente montar uma linha do tempo com eventos-chave e associar imagens para memorizar." },
+      { id: "q-demo-3", text: "Qual é a melhor estratégia para revisar antes da prova de geometria?", answered: false, date: "Hoje, 11:40", author: "Pedro" },
+    ];
   });
 
   const persistQuestions = (next: typeof questions) => {
@@ -153,31 +159,87 @@ export default function DisciplineDetail() {
                   className="flex-1 bg-transparent outline-none text-black dark:text-white placeholder-black dark:placeholder-white text-sm"
                 />
               </div>
+
               <div className="space-y-3">
-                {questions.filter(q => q.text.toLowerCase().includes(search.toLowerCase())).map(q => (
-                  <div
-                    key={q.id}
-                    className={`p-4 rounded-xl cursor-pointer transition-colors ${q.answered ? "bg-green-50" : "hover:bg-white dark:bg-slate-900/5"}`}
-                    style={{ background: q.answered ? "rgba(0,200,83,0.06)" : "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}
-                    onClick={() => {
-                      persistQuestions(questions.map(x => x.id === q.id ? { ...x, answered: !x.answered } : x));
-                    }}
-                  >
-                    <p className="text-sm text-black dark:text-black dark:text-white">{q.text}</p>
-                    <p className="text-xs text-black dark:text-black dark:text-white mt-1">{q.answered ? 'Respondida' : 'Sem resposta'} · {q.date}</p>
-                  </div>
-                ))}
+                {questions
+                  .filter(q => q.text.toLowerCase().includes(search.toLowerCase()))
+                  .map(q => {
+                    const isSelected = selectedQuestionId === q.id;
+                    const isMine = q.author === "Você";
+
+                    return (
+                      <div
+                        key={q.id}
+                        className={`p-4 rounded-xl cursor-pointer transition-colors ${q.answered ? "bg-green-50" : "hover:bg-white dark:bg-slate-900/5"}`}
+                        style={{ background: q.answered ? "rgba(0,200,83,0.06)" : "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}
+                        onClick={() => {
+                          setSelectedQuestionId(q.id);
+                          setResponseText("");
+                        }}
+                      >
+                        <p className="text-sm text-black dark:text-black dark:text-white">{q.text}</p>
+                        <p className="text-xs text-black dark:text-black dark:text-white mt-1">{q.author || "Aluno"} · {q.answered ? "Respondida" : "Sem resposta"} · {q.date}</p>
+
+                        {isSelected && (
+                          <div className="mt-3 pt-3 border-t border-slate-400/20">
+                            {q.response && <p className="text-sm text-black dark:text-white mb-3">Resposta: {q.response}</p>}
+                            <textarea
+                              value={responseText}
+                              onChange={e => setResponseText(e.target.value)}
+                              rows={3}
+                              placeholder={isMine ? "Resposta da sua própria dúvida..." : "Escreva uma resposta para esta dúvida..."}
+                              className="w-full p-3 rounded text-sm"
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <div className="flex justify-end mt-2">
+                              <button
+                                className="px-4 py-2 rounded-full btn-gradient text-black"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (!responseText.trim()) {
+                                    toast.error("Digite uma resposta");
+                                    return;
+                                  }
+                                  const next = questions.map(item => item.id === q.id ? { ...item, answered: true, response: responseText.trim(), author: item.author || "Você" } : item);
+                                  persistQuestions(next);
+                                  setSelectedQuestionId(q.id);
+                                  setResponseText("");
+                                  toast.success("Resposta enviada");
+                                }}
+                              >
+                                {isMine ? "Salvar resposta" : "Responder"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
 
                 <div className="mt-2 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                  <textarea value={questionText} onChange={e => setQuestionText(e.target.value)} placeholder="Faça uma pergunta para a turma ou professor..." className="w-full p-3 rounded" rows={3} />
+                  <textarea
+                    value={questionText}
+                    onChange={e => setQuestionText(e.target.value)}
+                    placeholder="Faça uma pergunta para a turma ou professor..."
+                    className="w-full p-3 rounded"
+                    rows={3}
+                  />
                   <div className="flex gap-2 mt-2">
-                    <button className="px-4 py-2 rounded-full btn-gradient text-black" onClick={() => {
-                      if (!questionText.trim()) { toast.error('Digite uma pergunta'); return; }
-                      const next = [{ id: String(Date.now()), text: questionText.trim(), answered: false, date: new Date().toLocaleString('pt-BR') }, ...questions];
-                      persistQuestions(next);
-                      setQuestionText("");
-                      toast.success('Pergunta enviada');
-                    }}>Enviar Pergunta</button>
+                    <button
+                      className="px-4 py-2 rounded-full btn-gradient text-black"
+                      onClick={() => {
+                        if (!questionText.trim()) {
+                          toast.error("Digite uma pergunta");
+                          return;
+                        }
+                        const next = [{ id: String(Date.now()), text: questionText.trim(), answered: false, date: new Date().toLocaleString("pt-BR"), author: "Você" }, ...questions];
+                        persistQuestions(next);
+                        setQuestionText("");
+                        toast.success("Pergunta enviada");
+                      }}
+                    >
+                      Enviar Pergunta
+                    </button>
                     <button className="px-4 py-2 rounded-full" onClick={() => setQuestionText("")}>Cancelar</button>
                   </div>
                 </div>

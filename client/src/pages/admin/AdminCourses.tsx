@@ -1,17 +1,45 @@
 import { useState } from "react";
-import { Search, Plus, Users, BookOpen } from "lucide-react";
+import { Search, Plus, Users, BookOpen, Save, X } from "lucide-react";
 import AdminSidebar from "@/components/AdminSidebar";
 import { ADMIN_COURSES } from "@/lib/mockData";
 import { toast } from "sonner";
+
+type CourseForm = {
+  id: string;
+  name: string;
+  duration: string;
+  students: string;
+  disciplines: string;
+  shift: string;
+  coordinator: string;
+  area: string;
+  color: string;
+  nivel: string;
+};
+
+const emptyCourseForm = (): CourseForm => ({
+  id: "",
+  name: "",
+  duration: "4 anos",
+  students: "120",
+  disciplines: "24",
+  shift: "Matutino",
+  coordinator: "",
+  area: "Exatas e Tecnologia",
+  color: "#2563eb",
+  nivel: "Graduação",
+});
 
 export default function AdminCourses() {
   const [search, setSearch] = useState("");
   const [filterNivel, setFilterNivel] = useState("Todos");
   const [filterArea, setFilterArea] = useState("Todos");
+  const [courses, setCourses] = useState(ADMIN_COURSES);
+  const [showModal, setShowModal] = useState(false);
+  const [courseForm, setCourseForm] = useState<CourseForm>(emptyCourseForm());
 
   const niveis = ["Todos", ...Array.from(new Set(ADMIN_COURSES.map(c => c.nivel)))];
-  
-  // Areas dinamicas baseadas no nivel selecionado
+
   const getAreas = () => {
     if (filterNivel === "Todos") {
       return ["Todos", ...Array.from(new Set(ADMIN_COURSES.map(c => c.area)))];
@@ -20,11 +48,36 @@ export default function AdminCourses() {
   };
   const areas = getAreas();
 
-  const filtered = ADMIN_COURSES.filter(c =>
+  const filtered = courses.filter(c =>
     (filterNivel === "Todos" || c.nivel === filterNivel) &&
     (filterArea === "Todos" || c.area === filterArea) &&
     c.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleSaveCourse = () => {
+    if (!courseForm.name.trim() || !courseForm.coordinator.trim()) {
+      toast.error("Preencha nome do curso e coordenador.");
+      return;
+    }
+
+    const newCourse = {
+      id: courseForm.id.trim() || `CUR-${Date.now()}`,
+      name: courseForm.name.trim(),
+      duration: courseForm.duration.trim(),
+      students: Number(courseForm.students) || 0,
+      disciplines: Number(courseForm.disciplines) || 0,
+      shift: courseForm.shift,
+      coordinator: courseForm.coordinator.trim(),
+      area: courseForm.area,
+      color: courseForm.color,
+      nivel: courseForm.nivel,
+    };
+
+    setCourses(prev => [newCourse, ...prev]);
+    setShowModal(false);
+    setCourseForm(emptyCourseForm());
+    toast.success("Curso cadastrado");
+  };
 
   return (
     <div className="flex min-h-screen" style={{ background: "var(--eq-bg)" }}>
@@ -35,14 +88,13 @@ export default function AdminCourses() {
             <h1 className="text-2xl font-black text-black dark:text-white" style={{ fontFamily: "'Fredoka One', cursive" }}>
               Gerenciar <span style={{ color: "var(--eq-gold)" }}>Cursos</span>
             </h1>
-            <p className="text-black dark:text-black dark:text-white text-sm">{ADMIN_COURSES.length} cursos disponíveis</p>
+            <p className="text-black dark:text-black dark:text-white text-sm">{courses.length} cursos disponíveis</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-black dark:text-white btn-gradient" onClick={() => toast.info("Adicionar curso - em breve!")}>
+          <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-black dark:text-white btn-gradient" onClick={() => setShowModal(true)}>
             <Plus size={18} /> Novo Curso
           </button>
         </div>
 
-        {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3 mb-4">
           <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl flex-1" style={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)" }}>
             <Search size={16} className="text-black dark:text-black dark:text-white" />
@@ -68,7 +120,7 @@ export default function AdminCourses() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map(c => (
-            <div key={c.id} className="p-4 rounded-2xl hover:scale-[1.01] transition-transform cursor-pointer" style={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)" }} onClick={() => toast.info(`Detalhes de ${c.name} - em breve!`)}>
+            <div key={c.id} className="p-4 rounded-2xl hover:scale-[1.01] transition-transform cursor-pointer" style={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)" }} onClick={() => toast.info(`Detalhes de ${c.name}`)}>
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-3 h-12 rounded-full" style={{ background: c.color }} />
                 <div className="flex-1">
@@ -88,6 +140,40 @@ export default function AdminCourses() {
             </div>
           ))}
         </div>
+
+        {showModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setShowModal(false)}>
+            <div className="w-full max-w-xl rounded-2xl p-5" style={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)" }} onClick={e => e.stopPropagation()}>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-black text-xl text-black dark:text-white">Novo curso</h3>
+                <button onClick={() => setShowModal(false)} className="p-2 rounded-lg hover:bg-white dark:bg-slate-900/10"><X size={16} className="text-black dark:text-white" /></button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input value={courseForm.id} onChange={e => setCourseForm({ ...courseForm, id: e.target.value })} placeholder="Código do curso" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.name} onChange={e => setCourseForm({ ...courseForm, name: e.target.value })} placeholder="Nome do curso" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.duration} onChange={e => setCourseForm({ ...courseForm, duration: e.target.value })} placeholder="Duração" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.students} onChange={e => setCourseForm({ ...courseForm, students: e.target.value })} placeholder="Alunos" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.disciplines} onChange={e => setCourseForm({ ...courseForm, disciplines: e.target.value })} placeholder="Disciplinas" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.shift} onChange={e => setCourseForm({ ...courseForm, shift: e.target.value })} placeholder="Turno" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.coordinator} onChange={e => setCourseForm({ ...courseForm, coordinator: e.target.value })} placeholder="Coordenador" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white md:col-span-2" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.area} onChange={e => setCourseForm({ ...courseForm, area: e.target.value })} placeholder="Área" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <input value={courseForm.nivel} onChange={e => setCourseForm({ ...courseForm, nivel: e.target.value })} placeholder="Nível" className="px-3 py-2 rounded-xl text-sm text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid var(--eq-border)" }} />
+                <div className="md:col-span-2 flex items-center gap-3">
+                  <label className="text-sm font-semibold text-black dark:text-white">Cor</label>
+                  <input type="color" value={courseForm.color} onChange={e => setCourseForm({ ...courseForm, color: e.target.value })} className="w-12 h-10 rounded-lg border-0 bg-transparent" />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 mt-5">
+                <button onClick={() => setShowModal(false)} className="px-4 py-2 rounded-xl text-sm font-bold text-black dark:text-white" style={{ background: "rgba(255,255,255,0.08)" }}>Cancelar</button>
+                <button onClick={handleSaveCourse} className="flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-black dark:text-white btn-gradient">
+                  <Save size={16} /> Cadastrar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

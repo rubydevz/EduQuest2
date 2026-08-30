@@ -13,12 +13,19 @@ export interface Post {
   content: string; // HTML or markdown
   image?: string;
   hashtags?: string[];
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  views?: number;
   date: string;
+  commentList?: Array<{ id: string; author: string; date: string; content: string; likes: number }>;
 }
 
 type PostsContextType = {
   posts: Post[];
   createPost: (p: Omit<Post, "id" | "date" | "author">) => Post;
+  updatePost: (id: string, updates: Partial<Omit<Post, "id" | "author" | "date">>) => Post | null;
+  deletePost: (id: string) => void;
 };
 
 const PostsContext = createContext<PostsContextType | undefined>(undefined);
@@ -63,20 +70,36 @@ export function PostsProvider({ children }: { children: React.ReactNode }) {
       id: nanoid(),
       author: user?.name ?? "Aluno",
       date: new Date().toLocaleString("pt-BR"),
-      // ensure defaults so UI doesn't encounter undefined fields
-      hashtags: (p as any).hashtags ?? [],
-      likes: (p as any).likes ?? 0,
-      comments: (p as any).comments ?? 0,
-      shares: (p as any).shares ?? 0,
-      views: (p as any).views ?? 0,
-      commentList: (p as any).commentList ?? [],
+      hashtags: [],
+      likes: 0,
+      comments: 0,
+      shares: 0,
+      views: 0,
+      commentList: [],
       ...p,
-    } as any;
+    } as Post;
     setPosts(prev => [newPost, ...prev]);
     return newPost;
   };
 
-  return <PostsContext.Provider value={{ posts, createPost }}>{children}</PostsContext.Provider>;
+  const updatePost = (id: string, updates: Partial<Omit<Post, "id" | "author" | "date">>) => {
+    let updated: Post | null = null;
+    setPosts(prev => {
+      const next = prev.map(post => {
+        if (post.id !== id) return post;
+        updated = { ...post, ...updates } as Post;
+        return updated;
+      });
+      return next;
+    });
+    return updated;
+  };
+
+  const deletePost = (id: string) => {
+    setPosts(prev => prev.filter(post => post.id !== id));
+  };
+
+  return <PostsContext.Provider value={{ posts, createPost, updatePost, deletePost }}>{children}</PostsContext.Provider>;
 }
 
 export function usePosts() {

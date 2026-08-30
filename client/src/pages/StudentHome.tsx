@@ -6,9 +6,17 @@ import StudentSidebar from "@/components/StudentSidebar";
 import { usePosts } from "@/contexts/PostsContext";
 import { toast } from "sonner";
 
+const stripHtml = (value: string) =>
+  (value || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 function PostCard({ post, onOpen }: { post: any; onOpen: (id: string) => void }) {
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(post.likes);
+  const excerptText = stripHtml(post.excerpt || post.content || "");
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -43,7 +51,7 @@ function PostCard({ post, onOpen }: { post: any; onOpen: (id: string) => void })
 
         <h3 className="font-bold text-black dark:text-black dark:text-white dark:text-black dark:text-white text-sm mb-2 line-clamp-2">{post.title}</h3>
         <p className="text-black dark:text-black dark:text-white text-xs mb-3 line-clamp-3">
-          {post.excerpt}{" "}
+          {excerptText.slice(0, 180)}{excerptText.length > 180 ? "..." : ""}{" "}
           <span className="font-semibold" style={{ color: "var(--eq-gold)" }}>Ver mais</span>
         </p>
 

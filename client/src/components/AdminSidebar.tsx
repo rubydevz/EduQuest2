@@ -25,7 +25,7 @@ export default function AdminSidebar() {
           <span className="text-2xl">🦫</span>
           <span className="font-bold text-lg" style={{ color: "var(--eq-gold)", fontFamily: "'Fredoka One', cursive" }}>EduQuest</span>
         </div>
-        <p className="text-xs text-black dark:text-black dark:text-white ml-8">Gestão Educacional</p>
+        <p className="text-xs ml-8" style={{ color: "#fff" }}>Gestão Educacional</p>
       </div>
 
       {/* Nav Items */}
@@ -39,10 +39,10 @@ export default function AdminSidebar() {
               href={item.path}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all font-semibold text-sm ${
                 isActive
-                  ? "text-black dark:text-white"
-                  : "text-black dark:text-black dark:text-white hover:text-black dark:text-white hover:bg-white dark:bg-slate-900/5"
+                  ? "text-white"
+                  : "text-slate-100 hover:text-white dark:text-slate-100 dark:hover:text-white hover:bg-slate-100/10 dark:hover:bg-white/10"
               }`}
-              style={isActive ? { background: "#2563eb", color: "#000" } : {}}
+              style={isActive ? { background: "#2563eb", color: "#fff" } : { color: "#f8fafc" }}
             >
               <Icon size={18} />
               {item.label}
@@ -55,7 +55,8 @@ export default function AdminSidebar() {
       <div className="p-3 border-t border-black dark:border-white/10">
         <Link
           href="/home"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-black dark:text-white hover:text-black dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-all font-semibold text-sm w-full"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-100/10 transition-all font-semibold text-sm w-full"
+          style={{ color: "#fff" }}
         >
           <Home size={18} />
           Voltar ao Site

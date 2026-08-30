@@ -36,18 +36,22 @@ function Section({ title, children, defaultOpen = true, collapsible = true }: { 
 }
 
 export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const [dailyOpen, setDailyOpen] = useState(true);
+  const [weeklyOpen, setWeeklyOpen] = useState(true);
+
   return (
     <aside
       className="relative transition-all duration-300"
       style={{
-        // Keep a small visible sidebar when collapsed so the toggle remains clickable
+        position: "sticky",
+        top: "64px",
         width: collapsed ? "48px" : "260px",
         minWidth: collapsed ? "48px" : "260px",
-        // allow the toggle button to overflow the aside so it stays clickable and visible
         overflow: "visible",
         background: "var(--eq-card)",
         borderRight: "1px solid rgba(255,255,255,0.08)",
         minHeight: "calc(100vh - 64px)",
+        height: "calc(100vh - 64px)",
       }}
     >
       {/* Toggle button */}
@@ -77,11 +81,11 @@ export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boo
           {/* Missions */}
           <Section title="Missões" collapsible={true}>
             <div className="space-y-3">
-              <div>
-                <p className="text-xs font-bold text-black dark:text-white mb-2 flex items-center gap-1">
-                  Diária <ChevronDown size={12} />
-                </p>
-                {MISSIONS.map(m => (
+              <div className="rounded-xl p-2" style={{ background: "rgba(255,255,255,0.03)" }}>
+                <button className="w-full flex items-center justify-between text-xs font-bold text-black dark:text-white mb-2" onClick={() => setDailyOpen(!dailyOpen)}>
+                  <span className="flex items-center gap-1">Diária {dailyOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />} </span>
+                </button>
+                {dailyOpen && MISSIONS.map(m => (
                   <div key={m.id} className="mb-2">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm">🎯</span>
@@ -92,11 +96,12 @@ export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boo
                   </div>
                 ))}
               </div>
-              <div>
-                <p className="text-xs font-bold text-black dark:text-white mb-2 flex items-center gap-1">
-                  Semana <ChevronDown size={12} />
-                </p>
-                {MISSIONS.map(m => (
+
+              <div className="rounded-xl p-2" style={{ background: "rgba(255,255,255,0.03)" }}>
+                <button className="w-full flex items-center justify-between text-xs font-bold text-black dark:text-white mb-2" onClick={() => setWeeklyOpen(!weeklyOpen)}>
+                  <span className="flex items-center gap-1">Semana {weeklyOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />} </span>
+                </button>
+                {weeklyOpen && MISSIONS.map(m => (
                   <div key={m.id} className="mb-2">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm">⏰</span>

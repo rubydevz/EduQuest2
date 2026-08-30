@@ -1,18 +1,23 @@
 import { useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, ThumbsUp, MessageCircle, Share2, Eye, UserPlus, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ThumbsUp, MessageCircle, Share2, Eye, UserPlus, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import StudentNavbar from "@/components/StudentNavbar";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePosts } from "@/contexts/PostsContext";
 import { POSTS } from "@/lib/mockData";
 import { toast } from "sonner";
 
 export default function PostView() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
-  const post = POSTS.find(p => p.id === params.id) ?? POSTS[0];
+  const { user } = useAuth();
+  const { posts, deletePost } = usePosts();
+  const isAdmin = user?.role === "admin";
+  const post = posts.find(p => p.id === params.id) ?? posts[0] ?? POSTS.find(p => p.id === params.id) ?? POSTS[0];
   const [liked, setLiked] = useState(false);
-  const [likes, setLikes] = useState(post.likes);
+  const [likes, setLikes] = useState(post.likes ?? 0);
   const [comment, setComment] = useState("");
-  const [comments, setComments] = useState(post.commentList);
+  const [comments, setComments] = useState(Array.isArray((post as any).commentList) ? (post as any).commentList : []);
   const [following, setFollowing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -63,13 +68,39 @@ export default function PostView() {
                   <p className="text-xs text-black dark:text-black dark:text-white dark:text-black dark:text-black dark:text-white">{post.date}</p>
                 </div>
               </div>
-              <button
-                onClick={() => { setFollowing(!following); toast.success(following ? "Deixou de seguir" : "Seguindo!"); }}
-                className="px-4 py-1.5 rounded-full text-sm font-semibold transition-colors"
-                style={{ background: following ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.15)", color: "#000", border: "1px solid rgba(255,255,255,0.2)" }}
-              >
-                {following ? "Seguindo" : "Seguir"}
-              </button>
+              <div className="flex items-center gap-2">
+                {(user && (post.author === user.name || isAdmin)) && (
+                  <>
+                    <button
+                      onClick={() => navigate(`/create-post?edit=${post.id}`)}
+                      className="px-3 py-1.5 rounded-full text-sm font-semibold transition-colors flex items-center gap-1"
+                      style={{ background: "rgba(255,255,255,0.15)", color: "#000" }}
+                    >
+                      <Pencil size={14} /> Editar
+                    </button>
+                    {(isAdmin || post.author === user.name) && (
+                      <button
+                        onClick={() => {
+                          deletePost(post.id);
+                          toast.success("Postagem removida");
+                          navigate("/home");
+                        }}
+                        className="px-3 py-1.5 rounded-full text-sm font-semibold transition-colors"
+                        style={{ background: "rgba(244,63,94,0.18)", color: "#fff" }}
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </>
+                )}
+                <button
+                  onClick={() => { setFollowing(!following); toast.success(following ? "Deixou de seguir" : "Seguindo!"); }}
+                  className="px-4 py-1.5 rounded-full text-sm font-semibold transition-colors"
+                  style={{ background: following ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.15)", color: "#000", border: "1px solid rgba(255,255,255,0.2)" }}
+                >
+                  {following ? "Seguindo" : "Seguir"}
+                </button>
+              </div>
             </div>
 
             <h1 className="text-xl font-black text-black dark:text-white mb-3">{post.title}</h1>

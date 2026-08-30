@@ -1,19 +1,97 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Image, Pencil, Bookmark, Bold, Italic, Underline, List, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Code, Eye } from "lucide-react";
 import StudentNavbar from "@/components/StudentNavbar";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 import { usePosts } from "@/contexts/PostsContext";
+
+const getDraftKey = (userId?: string) => `eduquest_drafts_${userId ?? "guest"}`;
 
 export default function CreatePost() {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [content, setContent] = useState("");
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
+  const [editPostId, setEditPostId] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
   const editorRef = useRef<HTMLDivElement | null>(null);
-  const { createPost } = usePosts();
+  const { createPost, updatePost, posts } = usePosts();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get("edit");
+    const draftParam = params.get("draft");
+
+    if (editId) {
+      const post = posts.find((item) => item.id === editId);
+      if (post) {
+        setEditPostId(post.id);
+        setDraftId(null);
+        setTitle(post.title ?? "");
+        setSubject(post.discipline ?? "");
+        setContent(post.content ?? "");
+        setCoverImage(post.image ?? null);
+        if (editorRef.current) {
+          editorRef.current.innerHTML = post.content ?? "";
+        }
+      }
+      return;
+    }
+
+    if (draftParam) {
+      const raw = localStorage.getItem(getDraftKey(user?.id));
+      if (!raw) return;
+      const drafts = JSON.parse(raw) as Array<{ id: string; title: string; subject: string; content: string; coverImage?: string | null }>;
+      const draft = drafts.find((item) => item.id === draftParam);
+      if (!draft) return;
+      setDraftId(draft.id);
+      setEditPostId(null);
+      setTitle(draft.title ?? "");
+      setSubject(draft.subject ?? "");
+      setContent(draft.content ?? "");
+      setCoverImage(draft.coverImage ?? null);
+      if (editorRef.current) {
+        editorRef.current.innerHTML = draft.content ?? "";
+      }
+    }
+  }, [posts, user?.id]);
+
+  const removeDraft = (draftKey: string | null) => {
+    if (!draftKey || !user?.id) return;
+    const raw = localStorage.getItem(getDraftKey(user.id));
+    if (!raw) return;
+    const drafts = JSON.parse(raw) as Array<{ id: string }>;
+    const filtered = drafts.filter((item) => item.id !== draftKey);
+    localStorage.setItem(getDraftKey(user.id), JSON.stringify(filtered));
+  };
+
+  const saveDraft = (currentDraftId?: string | null) => {
+    if (!user?.id) {
+      toast.error("Faça login para salvar rascunho.");
+      return;
+    }
+
+    const html = editorRef.current?.innerHTML || content;
+    const raw = localStorage.getItem(getDraftKey(user.id));
+    const drafts = raw ? JSON.parse(raw) : [];
+    const payload = {
+      id: currentDraftId ?? String(Date.now()),
+      title: title.trim() || "Sem título",
+      subject: subject.trim(),
+      content: html,
+      coverImage: coverImage ?? null,
+      updatedAt: new Date().toLocaleString("pt-BR"),
+    };
+
+    const next = currentDraftId ? drafts.map((item: any) => item.id === currentDraftId ? { ...item, ...payload } : item) : [payload, ...drafts];
+    localStorage.setItem(getDraftKey(user.id), JSON.stringify(next));
+    setDraftId(payload.id);
+    toast.success("Rascunho salvo!");
+  };
 
   const handlePublish = () => {
     const html = editorRef.current?.innerHTML || content;
@@ -21,13 +99,40 @@ export default function CreatePost() {
       toast.error("Preencha o título e o conteúdo");
       return;
     }
-    createPost({ title, content: html, discipline: subject, excerpt: (html || "").slice(0, 200), image: coverImage });
-    toast.success("Post publicado com sucesso! +50 XP 🎉");
+
+    if (editPostId) {
+      updatePost(editPostId, {
+        title,
+        content: html,
+        discipline: subject,
+        excerpt: html.replace(/<[^>]+>/g, "").slice(0, 200),
+        image: coverImage ?? undefined,
+      });
+      toast.success("Postagem atualizada com sucesso!");
+    } else {
+      createPost({
+        title,
+        content: html,
+        discipline: subject,
+        excerpt: html.replace(/<[^>]+>/g, "").slice(0, 200),
+        image: coverImage ?? undefined,
+        hashtags: [subject ? `#${subject}` : "#estudo"],
+        likes: 0,
+        comments: 0,
+        shares: 0,
+        views: 0,
+        commentList: [],
+      });
+      toast.success("Post publicado com sucesso! +50 XP 🎉");
+    }
+
+    if (draftId) removeDraft(draftId);
     navigate("/home");
   };
 
   const handleSaveDraft = () => {
-    toast.info("Rascunho salvo!");
+    saveDraft(draftId ?? null);
+    navigate("/profile");
   };
 
   const handlePreview = () => {

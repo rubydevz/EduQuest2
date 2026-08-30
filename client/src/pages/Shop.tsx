@@ -6,22 +6,41 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
 export default function Shop() {
-  const { user } = useAuth();
+  const { user, editProfile } = useAuth();
   const [activeTab, setActiveTab] = useState("Loja");
-  const [coins, setCoins] = useState(user?.coins ?? 100);
-  const [purchased, setPurchased] = useState<string[]>([]);
+  const inventory = user?.inventory ?? INVENTORY_ITEMS;
+  const ownedIds = inventory.map(item => item.id);
 
   const handleBuy = (item: typeof SHOP_ITEMS[0]) => {
-    if (coins < item.price) {
+    if (!user || !editProfile) {
+      toast.error("Você precisa estar logado para comprar itens.");
+      return;
+    }
+
+    if (user.coins < item.price) {
       toast.error("Moedas insuficientes! Continue completando atividades para ganhar mais.");
       return;
     }
-    if (purchased.includes(item.id)) {
+
+    const existing = inventory.find(entry => entry.id === item.id);
+    if (existing) {
       toast.info("Você já comprou este item!");
       return;
     }
-    setCoins(prev => prev - item.price);
-    setPurchased(prev => [...prev, item.id]);
+
+    const nextInventory = [...inventory, {
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      emoji: item.emoji ?? "🎁",
+      quantity: 1,
+    }];
+
+    editProfile({
+      coins: user.coins - item.price,
+      inventory: nextInventory,
+    });
+
     toast.success(`${item.name} adquirido com sucesso! 🎉`);
   };
 
@@ -37,7 +56,7 @@ export default function Shop() {
           </h1>
           <div className="flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: "rgba(245,197,24,0.15)", border: "1px solid rgba(245,197,24,0.3)" }}>
             <span className="text-xl">🪙</span>
-            <span className="font-black text-lg" style={{ color: "var(--eq-gold)" }}>{coins}</span>
+            <span className="font-black text-lg" style={{ color: "var(--eq-gold)" }}>{user?.coins ?? 0}</span>
           </div>
         </div>
 
@@ -77,9 +96,9 @@ export default function Shop() {
                       </div>
                       <button
                         onClick={() => handleBuy(item)}
-                        className={`px-3 py-1 rounded-full text-xs font-bold text-black dark:text-white transition-all ${purchased.includes(item.id) ? "opacity-50" : "btn-gradient hover:scale-105"}`}
+                        className={`px-3 py-1 rounded-full text-xs font-bold text-black dark:text-white transition-all ${ownedIds.includes(item.id) ? "opacity-50" : "btn-gradient hover:scale-105"}`}
                       >
-                        {purchased.includes(item.id) ? "Comprado" : "Comprar"}
+                        {ownedIds.includes(item.id) ? "Comprado" : "Comprar"}
                       </button>
                     </div>
                   </div>
@@ -105,9 +124,9 @@ export default function Shop() {
                       </div>
                       <button
                         onClick={() => handleBuy(item)}
-                        className={`px-2 py-1 rounded-full text-xs font-bold text-black dark:text-white ${purchased.includes(item.id) ? "opacity-50" : "btn-gradient"}`}
+                        className={`px-2 py-1 rounded-full text-xs font-bold text-black dark:text-white ${ownedIds.includes(item.id) ? "opacity-50" : "btn-gradient"}`}
                       >
-                        {purchased.includes(item.id) ? "✓" : "Comprar"}
+                        {ownedIds.includes(item.id) ? "✓" : "Comprar"}
                       </button>
                     </div>
                   </div>
@@ -119,14 +138,14 @@ export default function Shop() {
 
         {activeTab === "Inventário" && (
           <div>
-            {INVENTORY_ITEMS.length === 0 ? (
+            {(user?.inventory ?? INVENTORY_ITEMS).length === 0 ? (
               <div className="text-center py-12">
                 <Package size={48} className="mx-auto mb-3 text-black dark:text-white/20" />
                 <p className="text-black dark:text-black dark:text-white">Seu inventário está vazio. Compre itens na loja!</p>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {INVENTORY_ITEMS.map(item => (
+                {(user?.inventory ?? INVENTORY_ITEMS).map(item => (
                   <div key={item.id} className="p-4 rounded-2xl" style={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)" }}>
                     <div className="text-4xl mb-2 text-center">{item.emoji}</div>
                     <p className="font-bold text-black dark:text-white text-sm text-center">{item.name}</p>

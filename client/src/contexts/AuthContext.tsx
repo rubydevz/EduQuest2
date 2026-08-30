@@ -16,6 +16,10 @@ export interface User {
   followers: number;
   bio: string;
   avatar?: string;
+  coverImage?: string;
+  followingList?: Array<{ id: string; name: string; role: string; avatar?: string }>;
+  followersList?: Array<{ id: string; name: string; role: string; avatar?: string }>;
+  inventory?: Array<{ id: string; name: string; description: string; emoji: string; quantity: number }>;
 }
 
 interface AuthContextType {
@@ -43,6 +47,21 @@ const DEMO_STUDENT: User = {
   following: 10,
   followers: 15,
   bio: "Sou uma pessoa que gosta de tudo e mais um pouco, mas meus favoritos são jogos, series e pizza.",
+  coverImage: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80",
+  followingList: [
+    { id: "f1", name: "Maria Santos", role: "Estudante" },
+    { id: "f2", name: "Pedro Costa", role: "Estudante" },
+    { id: "f3", name: "Prof. Naldo", role: "Professor" },
+  ],
+  followersList: [
+    { id: "g1", name: "Ana Oliveira", role: "Estudante" },
+    { id: "g2", name: "Lucas Mendes", role: "Estudante" },
+    { id: "g3", name: "Prof. Carla", role: "Professora" },
+  ],
+  inventory: [
+    { id: "netflix", name: "Netflix Premium", description: "3 meses", emoji: "🎬", quantity: 1 },
+    { id: "capivara1", name: "Capivara Feliz", description: "Figurinha", emoji: "🦫", quantity: 3 },
+  ],
 };
 
 const DEMO_ADMIN: User = {

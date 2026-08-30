@@ -57,9 +57,9 @@ export default function AdminDashboard() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="month" tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ background: "var(--eq-bg)", border: "1px solid var(--eq-border)", borderRadius: "8px", color: "#000" }} />
+                <XAxis dataKey="month" tick={{ fill: "var(--foreground)", fontSize: 12, opacity: 0.8 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "var(--foreground)", fontSize: 12, opacity: 0.8 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)", borderRadius: "8px", color: "var(--foreground)" }} />
                 <Area type="monotone" dataKey="alunos" stroke="#2196F3" strokeWidth={2} fill="url(#colorAlunos)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -75,8 +75,8 @@ export default function AdminDashboard() {
                     <Cell key={index} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ background: "var(--eq-bg)", border: "1px solid var(--eq-border)", borderRadius: "8px", color: "#000" }} />
-                <Legend wrapperStyle={{ color: "rgba(255,255,255,0.7)", fontSize: "12px" }} />
+                <Tooltip contentStyle={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)", borderRadius: "8px", color: "var(--foreground)" }} />
+                <Legend wrapperStyle={{ color: "var(--foreground)", fontSize: "12px" }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -88,9 +88,9 @@ export default function AdminDashboard() {
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={CHART_DATA.courseStudents}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="course" tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "var(--eq-bg)", border: "1px solid var(--eq-border)", borderRadius: "8px", color: "#000" }} />
+              <XAxis dataKey="course" tick={{ fill: "var(--foreground)", fontSize: 12, opacity: 0.8 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: "var(--foreground)", fontSize: 12, opacity: 0.8 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ background: "var(--eq-card)", border: "1px solid var(--eq-border)", borderRadius: "8px", color: "var(--foreground)" }} />
               <Bar dataKey="students" fill="#2196F3" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

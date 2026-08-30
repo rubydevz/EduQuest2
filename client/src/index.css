@@ -151,7 +151,39 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Nunito', sans-serif;
+    color: var(--foreground);
   }
+
+  /* Keep all text readable regardless of light/dark theme instead of mixing black/white utility classes. */
+  .text-black,
+  .text-white,
+  .text-slate-200,
+  .text-slate-300,
+  .text-slate-400,
+  .text-slate-500,
+  .text-slate-600,
+  .text-slate-700,
+  .text-slate-800,
+  .text-gray-400,
+  .text-gray-500,
+  .text-gray-600,
+  .text-gray-700,
+  .text-zinc-400,
+  .text-zinc-500,
+  .text-zinc-600,
+  .text-zinc-700,
+  .placeholder-black,
+  .placeholder-white,
+  .dark .dark\:text-black,
+  .dark .dark\:text-white {
+    color: var(--foreground) !important;
+  }
+
+  ::placeholder {
+    color: var(--muted-foreground) !important;
+    opacity: 1;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
