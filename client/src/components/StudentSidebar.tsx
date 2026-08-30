@@ -56,9 +56,9 @@ export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boo
         className="w-8 h-8 rounded-full flex items-center justify-center shadow-lg"
         style={{
           position: "fixed",
-          top: "24px",
-          left: collapsed ? "48px" : "260px",
-          transform: "translateX(-16px)",
+            top: "50%",
+            left: collapsed ? "48px" : "260px",
+            transform: "translate(-50%, -50%)",
           background: "var(--eq-card)",
           border: "1px solid rgba(255,255,255,0.15)",
           zIndex: 99999,
