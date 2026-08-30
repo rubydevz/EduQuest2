@@ -43,7 +43,8 @@ export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boo
         // Keep a small visible sidebar when collapsed so the toggle remains clickable
         width: collapsed ? "48px" : "260px",
         minWidth: collapsed ? "48px" : "260px",
-        overflow: "hidden",
+        // allow the toggle button to overflow the aside so it stays clickable and visible
+        overflow: "visible",
         background: "var(--eq-card)",
         borderRight: "1px solid rgba(255,255,255,0.08)",
         minHeight: "calc(100vh - 64px)",
@@ -51,8 +52,17 @@ export default function StudentSidebar({ collapsed, onToggle }: { collapsed: boo
     >
       {/* Toggle button */}
       <button
-        className="absolute -right-4 top-6 w-8 h-8 rounded-full flex items-center justify-center z-10 shadow-lg"
-        style={{ background: "var(--eq-card)", border: "1px solid rgba(255,255,255,0.15)" }}
+        // make the toggle fixed so it always sits above the main content and is clickable
+        className="w-8 h-8 rounded-full flex items-center justify-center shadow-lg"
+        style={{
+          position: "fixed",
+          top: "24px",
+          left: collapsed ? "48px" : "260px",
+          transform: "translateX(-16px)",
+          background: "var(--eq-card)",
+          border: "1px solid rgba(255,255,255,0.15)",
+          zIndex: 99999,
+        }}
         onClick={onToggle}
       >
         <ChevronRight
