@@ -156,7 +156,7 @@ export default function Profile() {
                 {posts.filter(p=>p.author===user?.name).length===0 ? (
                   <p className="text-black dark:text-black dark:text-white text-sm">Nenhuma postagem ainda. <a href="/create-post" className="underline" style={{ color: "var(--eq-gold)" }}>Criar primeira postagem</a></p>
                 ) : (
-                  posts.filter(p=>p.author===user?.name).map(p=> (
+                  (posts || []).filter(p=>p.author===user?.name).map(p=> (
                     <div key={p.id} className="p-4 rounded-xl" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid var(--eq-border)" }}>
                       <h3 className="font-bold">{p.title}</h3>
                       <div className="text-sm" dangerouslySetInnerHTML={{__html:p.content}} />

@@ -78,7 +78,7 @@ export default function PostView() {
             </div>
 
             <div className="flex items-center gap-1 mb-4 flex-wrap">
-              {post.hashtags.map(h => (
+              {(post.hashtags || []).map((h: string) => (
                 <span key={h} className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(245,197,24,0.1)", color: "var(--eq-gold)" }}>{h}</span>
               ))}
             </div>

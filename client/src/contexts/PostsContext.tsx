@@ -28,7 +28,26 @@ export function PostsProvider({ children }: { children: React.ReactNode }) {
   const [posts, setPosts] = useState<Post[]>(() => {
     try {
       const raw = localStorage.getItem("eduquest_posts");
-      if (raw) return JSON.parse(raw) as Post[];
+      if (raw) {
+        const parsed = JSON.parse(raw) as any[];
+        return parsed.map(p => ({
+          // normalize older/invalid entries
+          id: p.id ?? nanoid(),
+          author: p.author ?? "Aluno",
+          date: p.date ?? new Date().toLocaleString("pt-BR"),
+          title: p.title ?? "(Sem título)",
+          content: p.content ?? "",
+          excerpt: p.excerpt ?? "",
+          image: p.image ?? undefined,
+          discipline: p.discipline ?? undefined,
+          hashtags: p.hashtags ?? [],
+          likes: p.likes ?? 0,
+          comments: p.comments ?? 0,
+          shares: p.shares ?? 0,
+          views: p.views ?? 0,
+          commentList: p.commentList ?? [],
+        } as Post));
+      }
     } catch {}
     return INITIAL_POSTS.map(p => ({ ...p, content: p.content as string }));
   });
@@ -44,8 +63,15 @@ export function PostsProvider({ children }: { children: React.ReactNode }) {
       id: nanoid(),
       author: user?.name ?? "Aluno",
       date: new Date().toLocaleString("pt-BR"),
+      // ensure defaults so UI doesn't encounter undefined fields
+      hashtags: (p as any).hashtags ?? [],
+      likes: (p as any).likes ?? 0,
+      comments: (p as any).comments ?? 0,
+      shares: (p as any).shares ?? 0,
+      views: (p as any).views ?? 0,
+      commentList: (p as any).commentList ?? [],
       ...p,
-    };
+    } as any;
     setPosts(prev => [newPost, ...prev]);
     return newPost;
   };

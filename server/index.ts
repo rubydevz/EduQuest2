@@ -1,6 +1,7 @@
 import express from "express";
 import { createServer } from "http";
 import path from "path";
+import fs from "fs";
 
 // Use process.cwd() to resolve paths so the server bundle can be emitted
 // as CommonJS without referencing `import.meta` or `__dirname` directly.

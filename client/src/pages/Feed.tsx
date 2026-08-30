@@ -135,7 +135,7 @@ export default function Feed() {
                   <h3 className="font-bold text-black dark:text-black dark:text-white dark:text-black dark:text-white text-sm mb-2">{post.title}</h3>
                   <p className="text-black dark:text-black dark:text-white text-xs mb-3 line-clamp-2">{post.excerpt} <span className="font-semibold" style={{ color: "var(--eq-gold)" }}>Ver mais</span></p>
                   <div className="flex items-center gap-1 mb-3 flex-wrap">
-                    {post.hashtags.map(h => (
+                    {(post.hashtags || []).map(h => (
                       <span key={h} className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(245,197,24,0.1)", color: "var(--eq-gold)" }}>{h}</span>
                     ))}
                   </div>

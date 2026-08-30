@@ -48,7 +48,7 @@ function PostCard({ post, onOpen }: { post: any; onOpen: (id: string) => void })
         </p>
 
         <div className="flex items-center gap-1 mb-3 flex-wrap">
-          {post.hashtags.map(h => (
+          {(post.hashtags || []).map((h: string) => (
             <span key={h} className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(245,197,24,0.1)", color: "var(--eq-gold)" }}>{h}</span>
           ))}
         </div>
@@ -106,7 +106,7 @@ export default function StudentHome() {
 
           {/* Posts */}
           <div className="space-y-4 max-w-2xl">
-            {posts.map(post => (
+            {(posts || []).map(post => (
               <PostCard key={post.id} post={post} onOpen={(id) => navigate(`/post/${id}`)} />
             ))}
           </div>

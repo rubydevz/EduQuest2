@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 export type UserRole = "student" | "admin";
 
@@ -61,16 +61,14 @@ const DEMO_ADMIN: User = {
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("eduquest_user");
-    if (stored) {
-      try {
-        setUser(JSON.parse(stored));
-      } catch {}
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const stored = localStorage.getItem("eduquest_user");
+      return stored ? JSON.parse(stored) : null;
+    } catch (e) {
+      return null;
     }
-  }, []);
+  });
 
   const login = async (email: string, _password: string): Promise<boolean> => {
     // Demo login - any password works
