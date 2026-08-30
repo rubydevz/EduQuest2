@@ -49,7 +49,7 @@ export default function Profile() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(getDraftKey(user?.id));
+      const stored = sessionStorage.getItem(getDraftKey(user?.id));
       setDrafts(stored ? JSON.parse(stored) : []);
     } catch {
       setDrafts([]);

@@ -15,7 +15,7 @@ export default function Disciplines() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(getDeletedKey());
+      const raw = sessionStorage.getItem(getDeletedKey());
       setHiddenIds(raw ? JSON.parse(raw) : []);
     } catch {
       setHiddenIds([]);
@@ -28,7 +28,7 @@ export default function Disciplines() {
     if (!isAdmin) return;
     const next = [...hiddenIds, id];
     setHiddenIds(next);
-    localStorage.setItem(getDeletedKey(), JSON.stringify(next));
+    sessionStorage.setItem(getDeletedKey(), JSON.stringify(next));
     toast.success("Disciplina removida");
   };
 

@@ -27,7 +27,7 @@ export default function DisciplineDetail() {
   const [responseText, setResponseText] = useState("");
   const [questions, setQuestions] = useState<{ id: string; text: string; answered: boolean; date: string; author?: string; response?: string }[]>(() => {
     try {
-      const raw = localStorage.getItem(`eduquest_questions_${discipline.id}`);
+      const raw = sessionStorage.getItem(`eduquest_questions_${discipline.id}`);
       if (raw) return JSON.parse(raw);
     } catch {}
     return [
@@ -39,7 +39,7 @@ export default function DisciplineDetail() {
 
   const persistQuestions = (next: typeof questions) => {
     setQuestions(next);
-    try { localStorage.setItem(`eduquest_questions_${discipline.id}`, JSON.stringify(next)); } catch {}
+    try { sessionStorage.setItem(`eduquest_questions_${discipline.id}`, JSON.stringify(next)); } catch {}
   };
 
   const toggleTopic = (id: string) => {

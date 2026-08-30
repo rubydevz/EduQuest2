@@ -34,7 +34,7 @@ export function PostsProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [posts, setPosts] = useState<Post[]>(() => {
     try {
-      const raw = localStorage.getItem("eduquest_posts");
+      const raw = sessionStorage.getItem("eduquest_posts");
       if (raw) {
         const parsed = JSON.parse(raw) as any[];
         return parsed.map(p => ({
@@ -61,7 +61,7 @@ export function PostsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem("eduquest_posts", JSON.stringify(posts));
+      sessionStorage.setItem("eduquest_posts", JSON.stringify(posts));
     } catch {}
   }, [posts]);
 

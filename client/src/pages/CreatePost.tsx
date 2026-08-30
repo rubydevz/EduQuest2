@@ -43,7 +43,7 @@ export default function CreatePost() {
     }
 
     if (draftParam) {
-      const raw = localStorage.getItem(getDraftKey(user?.id));
+      const raw = sessionStorage.getItem(getDraftKey(user?.id));
       if (!raw) return;
       const drafts = JSON.parse(raw) as Array<{ id: string; title: string; subject: string; content: string; coverImage?: string | null }>;
       const draft = drafts.find((item) => item.id === draftParam);
@@ -62,11 +62,11 @@ export default function CreatePost() {
 
   const removeDraft = (draftKey: string | null) => {
     if (!draftKey || !user?.id) return;
-    const raw = localStorage.getItem(getDraftKey(user.id));
+    const raw = sessionStorage.getItem(getDraftKey(user.id));
     if (!raw) return;
     const drafts = JSON.parse(raw) as Array<{ id: string }>;
     const filtered = drafts.filter((item) => item.id !== draftKey);
-    localStorage.setItem(getDraftKey(user.id), JSON.stringify(filtered));
+    sessionStorage.setItem(getDraftKey(user.id), JSON.stringify(filtered));
   };
 
   const saveDraft = (currentDraftId?: string | null) => {
@@ -76,7 +76,7 @@ export default function CreatePost() {
     }
 
     const html = editorRef.current?.innerHTML || content;
-    const raw = localStorage.getItem(getDraftKey(user.id));
+    const raw = sessionStorage.getItem(getDraftKey(user.id));
     const drafts = raw ? JSON.parse(raw) : [];
     const payload = {
       id: currentDraftId ?? String(Date.now()),
@@ -88,7 +88,7 @@ export default function CreatePost() {
     };
 
     const next = currentDraftId ? drafts.map((item: any) => item.id === currentDraftId ? { ...item, ...payload } : item) : [payload, ...drafts];
-    localStorage.setItem(getDraftKey(user.id), JSON.stringify(next));
+    sessionStorage.setItem(getDraftKey(user.id), JSON.stringify(next));
     setDraftId(payload.id);
     toast.success("Rascunho salvo!");
   };

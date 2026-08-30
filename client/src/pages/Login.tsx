@@ -59,7 +59,8 @@ export default function Login() {
                   placeholder="Endereço de e-mail"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="flex-1 bg-transparent outline-none text-gray-700 text-sm"
+                  className="flex-1 bg-transparent outline-none text-black text-sm placeholder:text-gray-500"
+                  style={{ color: "#000000", WebkitTextFillColor: "#000000" }}
                 />
               </div>
             </div>
@@ -73,7 +74,8 @@ export default function Login() {
                   placeholder="senha"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="flex-1 bg-transparent outline-none text-gray-700 text-sm"
+                  className="flex-1 bg-transparent outline-none text-black text-sm placeholder:text-gray-500"
+                  style={{ color: "#000000", WebkitTextFillColor: "#000000" }}
                 />
                 <button type="button" onClick={() => setShowPass(!showPass)}>
                   {showPass ? <EyeOff size={16} className="text-gray-400" /> : <Eye size={16} className="text-gray-400" />}

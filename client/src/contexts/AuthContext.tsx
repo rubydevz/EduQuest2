@@ -82,7 +82,7 @@ const DEMO_ADMIN: User = {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
     try {
-      const stored = localStorage.getItem("eduquest_user");
+      const stored = sessionStorage.getItem("eduquest_user");
       return stored ? JSON.parse(stored) : null;
     } catch (e) {
       return null;
@@ -93,34 +93,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Demo login - any password works
     const u = { ...DEMO_STUDENT, email };
     setUser(u);
-    localStorage.setItem("eduquest_user", JSON.stringify(u));
+    sessionStorage.setItem("eduquest_user", JSON.stringify(u));
     return true;
   };
 
   const loginAsAdmin = async (email: string, _password: string): Promise<boolean> => {
     const u = { ...DEMO_ADMIN, email };
     setUser(u);
-    localStorage.setItem("eduquest_user", JSON.stringify(u));
+    sessionStorage.setItem("eduquest_user", JSON.stringify(u));
     return true;
   };
 
   const register = async (name: string, email: string, _password: string): Promise<boolean> => {
     const u = { ...DEMO_STUDENT, name, email };
     setUser(u);
-    localStorage.setItem("eduquest_user", JSON.stringify(u));
+    sessionStorage.setItem("eduquest_user", JSON.stringify(u));
     return true;
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("eduquest_user");
+    sessionStorage.removeItem("eduquest_user");
   };
 
   const editProfile = (updates: Partial<User>) => {
     setUser(prev => {
       if (!prev) return prev;
       const next = { ...prev, ...updates };
-      try { localStorage.setItem("eduquest_user", JSON.stringify(next)); } catch {}
+      try { sessionStorage.setItem("eduquest_user", JSON.stringify(next)); } catch {}
       return next;
     });
   };
