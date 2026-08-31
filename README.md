@@ -1,8 +1,8 @@
-# EduQuest
+# 🦫EduQuest
 
 EduQuest é um protótipo de plataforma de educação e gestão academica desenvolvida como projeto de estudo durante o curso de empreendedorismo. A ideia da aplicação é simular uma experiência de rede social acadêmica, com disciplinas, perfil de estudante, feed de postagens, ranking, loja virtual, dashboard administrativo e fluxo de engajamento de usuários.
 
-## Objetivo do projeto
+## ✏️Objetivo do projeto
 
 O projeto foi criado para demonstrar uma interface funcional de uma plataforma educacional, com foco em:
 
@@ -14,7 +14,7 @@ O projeto foi criado para demonstrar uma interface funcional de uma plataforma e
 - painel administrativo
 - experiência de tema claro e escuro
 
-## Stack utilizada
+## 🛠️Stack utilizada
 
 - React + TypeScript
 - Vite
@@ -25,11 +25,11 @@ O projeto foi criado para demonstrar uma interface funcional de uma plataforma e
 - gh-pages para deploy
 - shadcn/ui-inspired components
 
-## Como visualizar o protótipo
+## 💻Como visualizar o protótipo
 
 A aplicação foi desenvolvida para funcionar de forma local e demonstrativa, sem banco de dados real e sem autenticação de produção.
 
-### Credenciais de demonstração
+### 💾Credenciais de demonstração
 
 Para testar a experiência de usuário do protótipo, utilize:
 
@@ -43,7 +43,7 @@ Ou acesse o painel administrativo com:
 
 Esses dados foram criados apenas para fins de visualização do protótipo.
 
-## Importante sobre segurança
+## 👾Importante sobre segurança
 
 Este projeto é um ambiente local e demonstrativo, sem banco de dados persistente e sem servidor real para armazenamento de dados sensíveis.
 
