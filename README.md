@@ -1,6 +1,6 @@
 # EduQuest
 
-EduQuest é um protótipo de plataforma de educação e rede social desenvolvida como projeto de estudo durante o curso de empreendedorismo. A ideia da aplicação é simular uma experiência de rede social acadêmica, com disciplinas, perfil de estudante, feed de postagens, ranking, loja virtual, dashboard administrativo e fluxo de engajamento de usuários.
+EduQuest é um protótipo de plataforma de educação e gestão academica desenvolvida como projeto de estudo durante o curso de empreendedorismo. A ideia da aplicação é simular uma experiência de rede social acadêmica, com disciplinas, perfil de estudante, feed de postagens, ranking, loja virtual, dashboard administrativo e fluxo de engajamento de usuários.
 
 ## Objetivo do projeto
 
